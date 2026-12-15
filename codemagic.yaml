@@ -11,7 +11,7 @@ workflows:
         XCODE_PROJECT: ReceiptSplitter.xcodeproj
         XCODE_SCHEME: ReceiptSplitter
         BUNDLE_ID: com.casanova.receiptsplitter
-        APP_STORE_APPLE_ID: 0 # TODO: replace with the numeric Apple ID from App Store Connect > App Information
+        APP_STORE_APPLE_ID: 6847392453
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.casanova.receiptsplitter
