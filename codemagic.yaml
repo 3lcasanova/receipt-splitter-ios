@@ -1,7 +1,7 @@
 workflows:
   ios-release:
     name: Receipt Splitter iOS release
-    instance_type: windows_x2
+    instance_type: linux_x2
     max_build_duration: 30
     integrations:
       app_store_connect: TransCasa ASC
