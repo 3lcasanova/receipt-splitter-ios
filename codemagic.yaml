@@ -36,9 +36,15 @@ workflows:
         script: xcode-project use-profiles
       - name: Build and archive
         script: |
-          xcode-project build-ipa \
+          if ! xcode-project build-ipa \
             --project "$XCODE_PROJECT" \
-            --scheme "$XCODE_SCHEME"
+            --scheme "$XCODE_SCHEME"; then
+            echo "=================== ARCHIVE FAILED: ERRORS ==================="
+            grep -h -E "error:|ARCHIVE FAILED|Command .* failed|requires a provisioning|No profile" /tmp/xcodebuild_logs/*.log | sort -u | head -60
+            echo "=================== LAST 80 LOG LINES ==================="
+            tail -n 80 /tmp/xcodebuild_logs/*.log
+            exit 1
+          fi
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
