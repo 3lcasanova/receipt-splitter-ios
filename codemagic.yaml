@@ -17,8 +17,6 @@ workflows:
         bundle_identifier: com.casanova.receiptsplitter
       xcode: latest
     scripts:
-      - name: Generate Xcode project
-        script: xcodegen generate
       - name: Resolve signing
         script: xcode-project use-profiles
       - name: Build and archive
