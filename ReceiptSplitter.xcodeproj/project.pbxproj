@@ -8,10 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		DC6310262AD51B29F6067BD0 /* ReceiptSplitterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691D74E4C8C38A3431BC8ECF /* ReceiptSplitterApp.swift */; };
+		F60C98881877F6F321E47440 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1DC77A64E17255FAC7189A9 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		691D74E4C8C38A3431BC8ECF /* ReceiptSplitterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptSplitterApp.swift; sourceTree = "<group>"; };
+		A1DC77A64E17255FAC7189A9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AF24D5E31000112216A285E0 /* ReceiptSplitter.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ReceiptSplitter.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DCAC4B0631E14912F8E42521 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -20,6 +22,7 @@
 		34F9334BD5FA9A6ADD229546 /* ReceiptSplitter */ = {
 			isa = PBXGroup;
 			children = (
+				A1DC77A64E17255FAC7189A9 /* Assets.xcassets */,
 				DCAC4B0631E14912F8E42521 /* Info.plist */,
 				691D74E4C8C38A3431BC8ECF /* ReceiptSplitterApp.swift */,
 			);
@@ -50,6 +53,7 @@
 			buildConfigurationList = 4418E6C01EC9B3C5274E3C5B /* Build configuration list for PBXNativeTarget "ReceiptSplitter" */;
 			buildPhases = (
 				C0BB3B6A23082B5EA7BC425E /* Sources */,
+				E4833F641680F507CF074761 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -91,6 +95,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E4833F641680F507CF074761 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F60C98881877F6F321E47440 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		C0BB3B6A23082B5EA7BC425E /* Sources */ = {

@@ -14,5 +14,6 @@ targets:
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.casanova.receiptsplitter
       INFOPLIST_KEY_CFBundleDisplayName: Receipt Splitter
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
       SWIFT_VERSION: 5.0
