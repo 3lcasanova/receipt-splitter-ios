@@ -1,0 +1,18 @@
+name: ReceiptSplitter
+options:
+  bundleIdPrefix: com.casanova
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  ReceiptSplitter:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [ReceiptSplitter]
+    info:
+      path: ReceiptSplitter/Info.plist
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.casanova.receiptsplitter
+      INFOPLIST_KEY_CFBundleDisplayName: Receipt Splitter
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+      SWIFT_VERSION: 5.0
