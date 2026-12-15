@@ -1,28 +1,54 @@
 workflows:
   ios-release:
     name: Receipt Splitter iOS release
-    instance_type: linux_x2
-    max_build_duration: 30
+    instance_type: mac_mini_m2
+    max_build_duration: 45
     integrations:
       app_store_connect: TransCasa ASC
     environment:
+      xcode: latest
       vars:
-        XCODE_WORKSPACE: ReceiptSplitter.xcodeproj
+        XCODE_PROJECT: ReceiptSplitter.xcodeproj
         XCODE_SCHEME: ReceiptSplitter
         BUNDLE_ID: com.casanova.receiptsplitter
+        APP_STORE_APPLE_ID: 0 # TODO: replace with the numeric Apple ID from App Store Connect > App Information
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.casanova.receiptsplitter
-      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
     scripts:
+      - name: Clean build folder
+        script: |
+          xcodebuild clean -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" || true
+          rm -rf build DerivedData
+      - name: Set build number from latest TestFlight build
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          NEXT=$((LATEST + 1))
+          echo "Using build number $NEXT"
+          agvtool new-version -all "$NEXT"
       - name: Resolve signing
         script: xcode-project use-profiles
       - name: Build and archive
-        script: xcode-project build-ipa --project "$XCODE_WORKSPACE" --scheme "$XCODE_SCHEME"
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
     publishing:
+      email:
+        recipients:
+          - lecasan0va@icloud.com
+        notify:
+          success: true
+          failure: true
       app_store_connect:
         auth: integration
         submit_to_testflight: true
