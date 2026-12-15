@@ -6,8 +6,6 @@ workflows:
     integrations:
       app_store_connect: TransCasa ASC
     environment:
-      groups:
-        - app_store_connect
       vars:
         XCODE_WORKSPACE: ReceiptSplitter.xcodeproj
         XCODE_SCHEME: ReceiptSplitter
