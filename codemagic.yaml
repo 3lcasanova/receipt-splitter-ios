@@ -1,0 +1,29 @@
+workflows:
+  ios-release:
+    name: Receipt Splitter iOS release
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      groups:
+        - app_store_connect
+      vars:
+        XCODE_WORKSPACE: ReceiptSplitter.xcodeproj
+        XCODE_SCHEME: ReceiptSplitter
+        BUNDLE_ID: com.casanova.receiptsplitter
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.casanova.receiptsplitter
+      xcode: latest
+    scripts:
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Resolve signing
+        script: xcode-project use-profiles
+      - name: Build and archive
+        script: xcode-project build-ipa --project "$XCODE_WORKSPACE" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
