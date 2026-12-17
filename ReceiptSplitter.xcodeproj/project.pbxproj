@@ -75,6 +75,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					CEAD5DB4C634D7946915B4D3 = {
+						ProvisioningStyle = Manual;
+					};
 				};
 			};
 			buildConfigurationList = B13B4064D39CBE507F145488 /* Build configuration list for PBXProject "ReceiptSplitter" */;
@@ -123,7 +126,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
 				INFOPLIST_FILE = ReceiptSplitter/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Receipt Splitter";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -263,6 +267,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Manual;
 				INFOPLIST_FILE = ReceiptSplitter/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Receipt Splitter";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
