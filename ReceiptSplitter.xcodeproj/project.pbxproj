@@ -157,7 +157,7 @@
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
 				INFOPLIST_FILE = ReceiptSplitter/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Receipt Splitter";
+				INFOPLIST_KEY_CFBundleDisplayName = "Assist Split";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -297,7 +297,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
 				INFOPLIST_FILE = ReceiptSplitter/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Receipt Splitter";
+				INFOPLIST_KEY_CFBundleDisplayName = "Assist Split";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
