@@ -167,7 +167,7 @@ final class ReceiptStore: ObservableObject {
     }
 
     var summaryText: String {
-        var lines: [String] = ["Receipt Splitter", ""]
+        var lines: [String] = ["Assist Split", ""]
         lines.append("Subtotal: \(money(subtotal))")
         lines.append("Tax: \(money(taxAmount))")
         lines.append("Tip: \(money(tipAmount))")

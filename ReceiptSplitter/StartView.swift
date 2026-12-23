@@ -97,7 +97,7 @@ struct StartView: View {
             .ignoresSafeArea()
         }
         .alert(
-            "Receipt Splitter",
+            "Assist Split",
             isPresented: Binding(
                 get: { alertMessage != nil },
                 set: { if !$0 { alertMessage = nil } }

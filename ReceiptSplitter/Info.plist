@@ -21,7 +21,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Receipt Splitter uses the camera to scan your receipt. Photos are read on your device and are never uploaded.</string>
+	<string>Assist Split uses the camera to scan your receipt. Photos are read on your device and are never uploaded.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
