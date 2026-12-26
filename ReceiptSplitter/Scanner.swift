@@ -3,7 +3,7 @@ import UIKit
 import Vision
 import VisionKit
 
-/// Wraps Apple's document camera so the user can scan a receipt.
+/// Wraps Apple's document camera so the user can scan single or multi-page receipts.
 struct DocumentScanner: UIViewControllerRepresentable {
     let onScan: ([UIImage]) -> Void
     let onCancel: () -> Void
@@ -50,11 +50,14 @@ struct DocumentScanner: UIViewControllerRepresentable {
 }
 
 struct ParsedReceipt {
+    var merchantName: String
     var items: [LineItem]
     var tax: String
+    var discount: String
+    var serviceFee: String
 }
 
-/// Reads receipt text on the device with Apple's Vision framework. No network is used.
+/// Reads receipt text on the device with Apple's Vision framework. Zero network calls.
 enum ReceiptReader {
     private struct Fragment {
         let text: String
@@ -77,10 +80,10 @@ enum ReceiptReader {
     }
 
     private static func recognizeLines(in image: UIImage) -> [String] {
-        guard let cgImage = image.cgImage else { return [] }
+        guard let cgImage = normalizedCGImage(from: image) else { return [] }
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = false
+        request.usesLanguageCorrection = true
         let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
         do {
             try handler.perform([request])
@@ -94,12 +97,12 @@ enum ReceiptReader {
             let box = observation.boundingBox
             fragments.append(Fragment(text: candidate.string, midY: box.midY, minX: box.minX, height: box.height))
         }
-        // Top of the receipt first (Vision's origin is bottom-left).
+        // Top of receipt first (Vision's origin is bottom-left).
         fragments.sort { $0.midY > $1.midY }
         var rows: [[Fragment]] = []
         for fragment in fragments {
             if let reference = rows.last?.first,
-               abs(reference.midY - fragment.midY) < max(reference.height, fragment.height) * 0.6 {
+               abs(reference.midY - fragment.midY) < max(reference.height, fragment.height) * 0.65 {
                 rows[rows.count - 1].append(fragment)
             } else {
                 rows.append([fragment])
@@ -110,9 +113,35 @@ enum ReceiptReader {
         }
     }
 
+    private static func normalizedCGImage(from image: UIImage) -> CGImage? {
+        if image.imageOrientation == .up, let cg = image.cgImage {
+            return cg
+        }
+        let renderer = UIGraphicsImageRenderer(size: image.size)
+        let rendered = renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+        }
+        return rendered.cgImage
+    }
+
+    private static let taxKeywords: [String] = [
+        "tax", "gst", "qst", "hst", "pst", "tps", "tvq", "vat", "tva", "sales tax", "state tax", "taxe"
+    ]
+
+    private static let discountKeywords: [String] = [
+        "discount", "coupon", "promo", "rebate", "savings", "rabais", "off"
+    ]
+
+    private static let feeKeywords: [String] = [
+        "service fee", "service charge", "delivery fee", "surcharge", "auto gratuity", "auto-gratuity", "frais"
+    ]
+
     private static let skipWords: [String] = [
-        "subtotal", "sub total", "total", "balance", "amount due", "change", "cash",
-        "visa", "mastercard", "amex", "debit", "credit", "card", "tip", "gratuity"
+        "subtotal", "sub total", "sub-total", "sous-total", "sous total",
+        "total", "balance", "amount due", "change", "cash", "tender",
+        "visa", "mastercard", "amex", "debit", "credit", "card", "interac",
+        "tip", "gratuity", "pourboire", "auth", "approval", "approved",
+        "paid", "payment", "montant"
     ]
 
     private static func containsWord(_ word: String, in text: String) -> Bool {
@@ -120,32 +149,109 @@ enum ReceiptReader {
         return text.range(of: pattern, options: .regularExpression) != nil
     }
 
-    static func parse(lines: [String]) -> ParsedReceipt {
-        let pattern = #"^(.*?)[\s.]*[$€£]?\s*(-?\d{1,5}[.,]\d{2})\s*[A-Za-z]?$"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else {
-            return ParsedReceipt(items: [], tax: "")
+    private static func detectMerchantName(from lines: [String]) -> String {
+        for line in lines.prefix(6) {
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.count < 3 || trimmed.count > 44 { continue }
+            let lower = trimmed.lowercased()
+            if lower.contains("receipt") || lower.contains("invoice") || lower.contains("tel") || lower.contains("phone") || lower.contains("www.") {
+                continue
+            }
+            // Skip lines that are mostly numbers (addresses, phone numbers, dates)
+            let letters = trimmed.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
+            let digits = trimmed.unicodeScalars.filter { CharacterSet.decimalDigits.contains($0) }.count
+            if letters >= 3 && letters > digits * 2 {
+                return trimmed
+            }
         }
+        return ""
+    }
+
+    static func parse(lines: [String]) -> ParsedReceipt {
+        let pattern = #"^(.*?)[\s.]*([$€£]?\s*-?\d{1,5}[.,]\d{2})\s*[A-Za-z*]?$"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else {
+            return ParsedReceipt(merchantName: "", items: [], tax: "", discount: "", serviceFee: "")
+        }
+
+        let merchant = detectMerchantName(from: lines)
         var items: [LineItem] = []
-        var tax = ""
+        var totalTax = 0.0
+        var totalDiscount = 0.0
+        var totalFee = 0.0
+
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
             let ns = trimmed as NSString
             let range = NSRange(location: 0, length: ns.length)
             guard let match = regex.firstMatch(in: trimmed, options: [], range: range),
                   match.numberOfRanges >= 3 else { continue }
+
             var name = ns.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespacesAndNewlines)
-            let price = ns.substring(with: match.range(at: 2)).replacingOccurrences(of: ",", with: ".")
-            if price.hasPrefix("-") { continue }
+            let rawPrice = ns.substring(with: match.range(at: 2))
+                .replacingOccurrences(of: "$", with: "")
+                .replacingOccurrences(of: "€", with: "")
+                .replacingOccurrences(of: "£", with: "")
+                .replacingOccurrences(of: " ", with: "")
+                .replacingOccurrences(of: ",", with: ".")
+
+            guard let numericValue = Double(rawPrice) else { continue }
             let lower = trimmed.lowercased()
-            if containsWord("tax", in: lower) && !containsWord("total", in: lower) && !containsWord("subtotal", in: lower) {
-                tax = price
+
+            // Negative values or discount lines
+            if numericValue < 0 || discountKeywords.contains(where: { containsWord($0, in: lower) }) {
+                if !containsWord("total", in: lower) {
+                    totalDiscount += abs(numericValue)
+                }
                 continue
             }
+
+            // Multi-tax summing (GST + QST, TPS + TVQ, Sales Tax, VAT, HST)
+            if taxKeywords.contains(where: { containsWord($0, in: lower) })
+                && !containsWord("total", in: lower)
+                && !containsWord("subtotal", in: lower)
+                && !containsWord("sous-total", in: lower) {
+                totalTax += numericValue
+                continue
+            }
+
+            // Service / delivery fees
+            if feeKeywords.contains(where: { lower.contains($0) }) {
+                totalFee += numericValue
+                continue
+            }
+
             if skipWords.contains(where: { containsWord($0, in: lower) }) { continue }
-            name = name.replacingOccurrences(of: #"^\d+\s*[xX]?\s+"#, with: "", options: .regularExpression)
+            if numericValue <= 0 { continue }
+
+            // Extract leading quantity such as "2x Burger" or "3 Tacos"
+            var quantity = 1
+            if let qtyRange = name.range(of: #"^(\d{1,2})\s*[xX@]?\s+"#, options: .regularExpression) {
+                let qtyPrefix = String(name[qtyRange])
+                let digits = qtyPrefix.filter { $0.isNumber }
+                if let parsedQty = Int(digits), parsedQty >= 1, parsedQty <= 99 {
+                    quantity = parsedQty
+                    name.removeSubrange(qtyRange)
+                    name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                }
+            }
+
+            // Clean trailing dots or hyphens left by receipt formatting
+            name = name.trimmingCharacters(in: CharacterSet(charactersIn: ".-·•: "))
             if name.rangeOfCharacter(from: .letters) == nil { name = "Item" }
-            items.append(LineItem(name: name, price: price))
+
+            items.append(LineItem(
+                name: name,
+                price: String(format: "%.2f", numericValue),
+                quantity: quantity
+            ))
         }
-        return ParsedReceipt(items: items, tax: tax)
+
+        return ParsedReceipt(
+            merchantName: merchant,
+            items: items,
+            tax: totalTax > 0 ? String(format: "%.2f", totalTax) : "",
+            discount: totalDiscount > 0 ? String(format: "%.2f", totalDiscount) : "",
+            serviceFee: totalFee > 0 ? String(format: "%.2f", totalFee) : ""
+        )
     }
 }

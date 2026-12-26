@@ -1,6 +1,6 @@
 workflows:
   ios-release:
-    name: Receipt Splitter iOS release
+    name: SplitEase Receipts 2.0 iOS release
     instance_type: mac_mini_m2
     max_build_duration: 45
     integrations:
@@ -22,6 +22,10 @@ workflows:
         - pattern: main
           include: true
     scripts:
+      - name: Generate Xcode project
+        script: |
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
       - name: Clean build folder
         script: |
           xcodebuild clean -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" || true
